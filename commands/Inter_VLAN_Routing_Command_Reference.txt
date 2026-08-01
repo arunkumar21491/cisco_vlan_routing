@@ -1,0 +1,88 @@
+Cisco Inter-VLAN Routing (Router-on-a-Stick) Command Reference
+
+TOPOLOGY
+
+PC1 (VLAN 10) —-
+SW1 ===== R1 G0/0 PC2 (VLAN 20) —-/
+
+EXAMPLE NETWORK
+
+VLAN 10: 192.168.10.0/24 Gateway : 192.168.10.1
+
+VLAN 20: 192.168.20.0/24 Gateway : 192.168.20.1
+
+SWITCH CONFIGURATION
+
+Enter configuration mode enable configure terminal
+
+Create VLANs vlan 10 name SALES exit
+
+vlan 20 name HR exit
+
+Assign access ports interface fastEthernet0/1 switchport mode access
+switchport access vlan 10 exit
+
+interface fastEthernet0/2 switchport mode access switchport access vlan
+20 exit
+
+Configure trunk to router interface gigabitEthernet0/1 switchport mode
+trunk switchport trunk allowed vlan 10,20 exit
+
+ROUTER CONFIGURATION
+
+enable configure terminal
+
+Physical interface interface gigabitEthernet0/0 no shutdown exit
+
+Subinterface for VLAN 10 interface gigabitEthernet0/0.10 encapsulation
+dot1Q 10 ip address 192.168.10.1 255.255.255.0 exit
+
+Subinterface for VLAN 20 interface gigabitEthernet0/0.20 encapsulation
+dot1Q 20 ip address 192.168.20.1 255.255.255.0 exit
+
+PC CONFIGURATION
+
+PC1 IP Address : 192.168.10.2 Subnet Mask: 255.255.255.0 Default
+Gateway: 192.168.10.1
+
+PC2 IP Address : 192.168.20.2 Subnet Mask: 255.255.255.0 Default
+Gateway: 192.168.20.1
+
+VERIFICATION COMMANDS
+
+show ip interface brief show interfaces gigabitEthernet0/0 show
+running-config show ip route show vlan brief show interfaces trunk show
+interfaces switchport show mac address-table
+
+TEST CONNECTIVITY
+
+ping 192.168.10.2 ping 192.168.20.2 traceroute 192.168.20.2
+
+SAVE CONFIGURATION
+
+copy running-config startup-config write memory
+
+TROUBLESHOOTING
+
+1.  Verify VLANs: show vlan brief
+
+2.  Verify trunk: show interfaces trunk
+
+3.  Verify subinterfaces: show ip interface brief
+
+4.  Verify encapsulation: show running-config
+
+5.  Verify default gateways on PCs.
+
+6.  Ping between VLANs.
+
+7.  Check interface status: show interfaces
+
+NOTES
+
+-   Access ports belong to one VLAN.
+-   The switch port connected to the router must be a trunk.
+-   Each router subinterface requires:
+    -   encapsulation dot1Q
+    -   IP address for that VLAN
+-   Each PC must use the router subinterface IP as its default gateway.
